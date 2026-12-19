@@ -91,8 +91,7 @@ logo = "logo/my-logo.svg"
 ```
 
 Logos and drawings are **SVG files in black**, with any text converted to outlines. If a file is missing, the
-newspaper is printed without it. Your own fonts go in a `fonts/` folder. Git ignores both folders, so your
-logo and fonts are never published.
+newspaper is printed without it. Git ignores the `logo/` folder, so your logo is never published.
 
 See the result before printing:
 
@@ -100,6 +99,28 @@ See the result before printing:
 source .venv/bin/activate
 python -m mynews.preview
 ```
+
+### The font
+
+The newspaper is set in **Source Serif 4**, designed by Frank Grießhammer for Adobe: bold for the headlines and
+regular for the text. It's free and open source, so it comes with the project, in `mynews/paper/fonts/`.
+
+- **The font:** [Source Serif on GitHub](https://github.com/adobe-fonts/source-serif), or
+  [on Google Fonts](https://fonts.google.com/specimen/Source+Serif+4) to see it and try it
+- **Its licence:** [SIL Open Font License](https://openfontlicense.org), with a copy next to the font files
+
+**To use another font,** put its files (`.ttf` or `.otf`) in a `fonts/` folder inside the project, and write
+their paths in the settings:
+
+```toml
+[fonts]
+headline = "fonts/my-font-bold.otf"
+text = "fonts/my-font-regular.otf"
+numerals = "fonts/my-font-regular.otf"     # for figures that stand alone, like the temperature
+```
+
+Check that its licence allows this: fonts from a subscription often can't be copied to a Raspberry Pi. Git
+ignores the `fonts/` folder, so your fonts are never published.
 
 ## Commands
 
@@ -256,7 +277,23 @@ These settings are in `config/settings.toml`. Each one is explained in the file 
 | `[schedule]` `daily_at` | When the Pi collects and prints, every day |
 | `[deploy]` `target`, `remote_dir` | The Pi's login, and the project's folder there |
 
-The printer is described in `PRINTER.md`.
+</details>
+
+<details>
+<summary><b>The printer</b></summary>
+
+My News was made for a Birch CV2, an 80 mm thermal receipt printer with an automatic cutter, connected by USB.
+Yours may be different: most 80 mm receipt printers that understand ESC/POS, the usual language for these
+printers, should work after changing a few settings. [PRINTER.md](PRINTER.md) has the details: what was
+tested, how to find your printer's USB ids, and how to connect it over the network.
+
+**To set up another printer**, change these in `config/settings.toml`; the code stays the same:
+- `[printer]`: how it's connected (USB or network), its ids or address, its python-escpos `profile`, and the cut.
+- `[layout]`: `dots_per_mm` and `paper_dots`, if its resolution or printable width is different.
+
+Then print the test receipt, e.g. `python -m mynews.printer --usb-id <vendor>:<product>`. The code that talks to
+the printer is all in `mynews/printer.py`. The pages are designed for 80 mm paper: for 58 mm, the sizes at the
+top of the files in `mynews/paper/` would have to change too.
 
 </details>
 

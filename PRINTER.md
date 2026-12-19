@@ -62,6 +62,18 @@ A quick reference for the My News printer: what it is, how it's connected, and w
 - **Cache:** python-escpos writes a cache file when it's imported, by default in a new temporary folder
   each time. `mynews/printer.py` always points it at `cache_dir`.
 
+## To use another USB printer
+
+Every USB printer has two ids, a vendor and a product. With the printer connected and switched on:
+
+- **On Linux or the Raspberry Pi:** `lsusb` lists them as `vendor:product`, e.g. `1fc9:2016`.
+- **On macOS:** `ioreg -p IOUSB -l -w0` shows them as `idVendor` and `idProduct`, in decimal. To convert them:
+  `python3 -c "print(hex(8137), hex(8214))"` gives `0x1fc9 0x2016`.
+
+Try them with the test receipt, `python -m mynews.printer --usb-id 1fc9:2016`, then write them in
+`config/settings.toml`, under `[printer]`: `usb_vendor_id = 0x1FC9` and `usb_product_id = 0x2016`. On the
+Raspberry Pi the ids aren't needed: it uses `usb_device`, normally `/dev/usb/lp0`.
+
 ## To use it over the network
 
 The Pi Zero has no network port, so the printer plugs into the router and the Pi reaches it over Wi-Fi.
