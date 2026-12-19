@@ -36,14 +36,12 @@ WORD_X, WORDS_GAP = 4.3, 1.5             # from the square's name to its word; b
 
 def draw_back(page: Page, settings: Settings, url: str, games: Games | None) -> None:
     strip, mm, box, back = page.strip, page.strip.mm, page.inner, settings.back
-    if back["logo"]:
-        strip.drawing(back["logo"], box.x, box.y + mm(LOGO_Y), mm(LOGO_W))
+    strip.drawing(back["logo"], box.x, box.y + mm(LOGO_Y), mm(LOGO_W))
     if back["title"]:
         size = strip.fit_size(back["title"], strip.pt(TITLE_PT), "headline", box.w)
         strip.text(box.x, box.y + mm(TITLE_BASE), back["title"], size, "headline")
         draw_title_rule(page)
-    if back["picture"]:
-        strip.drawing(back["picture"], box.x + mm(PICTURE_X), box.y + mm(PICTURE_Y), mm(PICTURE_W))
+    strip.drawing(back["picture"], box.x + mm(PICTURE_X), box.y + mm(PICTURE_Y), mm(PICTURE_W))
     code = qr_code(url, mm(QR_W))
     middle = box.x + mm(QR_MIDDLE)
     strip.paste(code, middle - code.width // 2, box.y + mm(QR_Y) + (mm(QR_W) - code.height) // 2)

@@ -65,9 +65,7 @@ def draw_cover(page: Page, settings: Settings, doc: dict, date: str) -> None:
 
 def draw_title(page: Page, cover: dict, date: str) -> None:
     strip, mm, box = page.strip, page.strip.mm, page.inner
-    if cover["logo"]:
-        strip.drawing(cover["logo"], box.x + (box.w - mm(LOGO_W)) // 2, box.y, mm(LOGO_W))
-    else:
+    if not strip.drawing(cover["logo"], box.x + (box.w - mm(LOGO_W)) // 2, box.y, mm(LOGO_W)):
         size = strip.fit_size(cover["title"], strip.pt(TITLE_PT), "headline", box.w)
         strip.text(box.x + box.w // 2, box.y + mm(TITLE_BASE), cover["title"], size, "headline", "ms")
     strip.text(box.right, box.y + mm(DATE_BASE), date, strip.pt(DATE_PT), anchor="rs")

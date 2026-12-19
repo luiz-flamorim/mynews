@@ -28,7 +28,7 @@ of git. And it keeps **two languages, no translation**: English and Portuguese s
 they are, accents included.
 
 ---
-Contents: [Use](#use) · [Commands](#commands) · [Sources](#sources) · [Configurations](#configurations)
+Contents: [Use](#use) · [Personalisation](#personalisation) · [Commands](#commands) · [Sources](#sources) · [Configurations](#configurations)
 
 ---
 
@@ -60,6 +60,41 @@ logo or fonts. You can pick a day, show the margins (they never print) or see al
 
 While the environment is open, the terminal shows `(.venv)`. To close it, type `deactivate`.
 
+
+## Personalisation
+
+Make the newspaper yours in `config/settings.toml`. Everything here is optional: without it, the cover shows
+the name "My News" and the back cover only the QR code and the games' answers.
+
+| What | Settings | Good to know |
+|---|---|---|
+| **The name** | `[cover]` `title` | Printed as text, when there's no logo |
+| **Your logo** | `[cover]` `logo` | Replaces the name. Printed 58 mm wide and up to 20 mm high |
+| **The back cover** | `[back]` `logo`, `title`, `picture`, `note` | A small logo (14 mm wide), a closing line, a drawing (29 mm wide) and the text under the QR code |
+| **The fonts** | `[fonts]` `headline`, `text`, `numerals` | Font files (`.ttf` or `.otf`) whose licence allows it |
+| **The weather** | `[weather]` `enabled`, `latitude`, `longitude` | Your place's coordinates |
+| **The games** | `[games]` `enabled`, `sudoku_title`, `words_title`, `words_note` | Switch them off, or write the texts in your language |
+| **The photos** | `[spread]` `photos` | Up to how many per paper |
+| **The time** | `[schedule]` `daily_at` | When it's printed every morning |
+
+**To use your own logo:** put the file in a `logo/` folder inside the project, and write its path in the
+settings:
+
+```toml
+[cover]
+logo = "logo/my-logo.svg"
+```
+
+Logos and drawings are **SVG files in black**, with any text converted to outlines. If a file is missing, the
+newspaper is printed without it. Your own fonts go in a `fonts/` folder. Git ignores both folders, so your
+logo and fonts are never published.
+
+See the result before printing:
+
+```bash
+source .venv/bin/activate
+python -m mynews.preview
+```
 
 ## Commands
 
@@ -113,30 +148,6 @@ Collected now:
 | `config/sources/<name>.toml` | What to collect: the sections, each on or off, and how many stories. Private |
 | `mynews/scrapers/<name>.py` | How to read that paper |
 
-<details>
-<summary><b>Adding a new source</b></summary>
-
-**To add one**, copy the two templates, change them, and check:
-
-```bash
-source .venv/bin/activate
-cp config/examples/sources/example_paper.toml config/sources/my_paper.toml
-cp config/examples/sources/example_paper.py mynews/scrapers/my_paper.py
-python -m mynews --list
-python -m mynews --source my_paper --stdout
-```
-
-Nothing else changes: the newspaper gets a new double page, and the web page a new section. If the paper
-has RSS feeds, the scraper is ready as it is. If its front page has no feed, the scraper reads the
-homepage: `mynews/scrapers/folha.py` is the example to follow.
-
-**Top stories** are the ones printed. Choose how many with `top_items` in the source's file. It means
-*up to*: with `top_items = 20`, a paper with only 8 stories gives 8. Several sections take turns
-(UK 1, Technology 1, UK 2, ...).
-
-</details>
-
-
 ## Configurations
 
 <details>
@@ -163,7 +174,7 @@ homepage: `mynews/scrapers/folha.py` is the example to follow.
    cp config/examples/settings.example.toml config/settings.toml
    ```
 
-   Then add your first source: see [Sources](#sources). Git ignores your settings and sources, so they're
+   Then add your first source: see **Adding a new source**, below. Git ignores your settings and sources, so they're
    never published.
 
 3. **Check that it works**
@@ -186,6 +197,29 @@ homepage: `mynews/scrapers/folha.py` is the example to follow.
    ```
 
    Check everything at any time with `python tools/guardian.py --all`.
+
+</details>
+
+<details>
+<summary><b>Adding a new source</b></summary>
+
+**To add one**, copy the two templates, change them, and check:
+
+```bash
+source .venv/bin/activate
+cp config/examples/sources/example_paper.toml config/sources/my_paper.toml
+cp config/examples/sources/example_paper.py mynews/scrapers/my_paper.py
+python -m mynews --list
+python -m mynews --source my_paper --stdout
+```
+
+Nothing else changes: the newspaper gets a new double page, and the web page a new section. If the paper
+has RSS feeds, the scraper is ready as it is. If its front page has no feed, the scraper reads the
+homepage: `mynews/scrapers/folha.py` is the example to follow.
+
+**Top stories** are the ones printed. Choose how many with `top_items` in the source's file. It means
+*up to*: with `top_items = 20`, a paper with only 8 stories gives 8. Several sections take turns
+(UK 1, Technology 1, UK 2, ...).
 
 </details>
 
@@ -249,53 +283,11 @@ The Raspberry Pi Zero 2 W is the project's real home. The printer plugs into its
 micro-USB one, through an OTG adapter). Use a good power supply (5V, at least 2.5A) and a short,
 good-quality USB cable and adapter: the Pi Zero is sensitive to both.
 
-`<pi-address>` below is the Pi's IP address. Reserve it for `mynews` on your router, so it never changes.
+The Pi needs Raspberry Pi OS Lite (64-bit), connected to your Wi-Fi, with SSH switched on.
+`<pi-address>` below is its IP address. Reserve it for `mynews` on your router, so it never changes.
 
 <details>
-<summary><b>1. Prepare the SD card</b></summary>
-
-In Raspberry Pi Imager:
-- **Device:** Raspberry Pi Zero 2 W.
-- **OS:** Raspberry Pi OS (other) → **Raspberry Pi OS Lite (64-bit)**. No desktop, so most of the
-  512 MB of memory is free.
-- **Edit settings:** hostname `mynews`, a username and password, your Wi-Fi (2.4 GHz) and Wi-Fi
-  country, your time zone, and on the **Services** tab, **enable SSH**.
-
-</details>
-
-<details>
-<summary><b>2. Connect from your computer (SSH)</b></summary>
-
-Switch the Pi on and wait 3-5 minutes (the first start is slow). Then, on your computer:
-
-```bash
-ssh <user>@mynews.local      # "yes" the first time, then your Pi password
-hostname -I                  # (on the Pi) its IP address, e.g. 192.168.1.x
-exit                         # back to your computer
-```
-
-`mynews.local` can be unreliable: from now on use the IP address, `ssh <user>@<pi-address>`.
-
-**Keep the Wi-Fi from dozing** (it makes SSH slow or drop). On the Pi, find the Wi-Fi connection's name
-with `nmcli connection show`, then:
-
-```bash
-sudo nmcli connection modify "<wifi-connection-name>" wifi.powersave 2
-sudo nmcli connection up "<wifi-connection-name>"
-iw wlan0 get power_save      # should say: Power save: off
-```
-
-**Log in without a password** (recommended), once:
-
-```bash
-ssh-keygen -t ed25519        # only if ~/.ssh/id_ed25519.pub doesn't exist yet
-cat ~/.ssh/id_ed25519.pub | ssh <user>@<pi-address> "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
-```
-
-</details>
-
-<details>
-<summary><b>3. Copy the project and set it up</b></summary>
+<summary><b>1. Copy the project and set it up</b></summary>
 
 **On your computer**, in `config/settings.toml`:
 
@@ -331,7 +323,7 @@ If the connection drops during the installation, just run it again.
 </details>
 
 <details>
-<summary><b>4. Connect the printer</b></summary>
+<summary><b>2. Connect the printer</b></summary>
 
 Plug the printer into the Pi's **USB** port, switch it on, then on the Pi:
 
@@ -347,44 +339,16 @@ sudo systemctl start mynews-daily                         # collect and print, l
 </details>
 
 <details>
-<summary><b>5. Update it after changes on your computer</b></summary>
+<summary><b>3. Update it after changes on your computer</b></summary>
 
 ```bash
 deploy/deploy.sh
 ```
 
 It copies your changes (code, sources and settings), updates the libraries and restarts the services. By
-hand: the `rsync` command in step 3, then `bash ~/mynews/deploy/pi/update.sh` on the Pi.
+hand: the `rsync` command in step 1, then `bash ~/mynews/deploy/pi/update.sh` on the Pi.
 
 The news collected on the Pi is never touched.
-
-</details>
-
-<details>
-<summary><b>Checking on the Pi</b></summary>
-
-| Command (on the Pi) | What it does |
-|---|---|
-| `systemctl status mynews-server` | Is the web page running? |
-| `systemctl list-timers mynews-daily.timer` | When is the next morning run? |
-| `sudo systemctl start mynews-daily` | Collect and print now |
-| `cd ~/mynews && source .venv/bin/activate && python -m mynews.paper --print` | Print the newest day again |
-| `journalctl -u mynews-daily -n 30` | What happened in the last morning run |
-| `journalctl -u mynews-server -n 30` | The web page's recent messages |
-
-</details>
-
-<details>
-<summary><b>Problems on the Pi</b></summary>
-
-| What you see | What to do |
-|---|---|
-| `cannot resolve mynews.local` or `Operation timed out` | Use the IP address instead of `mynews.local`. If that fails too, restart the Pi, then look at what happened before: `journalctl -b -1 -n 60` |
-| SSH is slow, freezes, or `closed by remote host` | Usually power or Wi-Fi power saving. Check `uptime` (a few minutes = it restarted) and `vcgencmd get_throttled` (anything but `0x0` = low voltage). Switch Wi-Fi power saving off (step 2) |
-| `lsusb` doesn't list the printer, `dmesg` shows `error -71` | A bad USB cable or adapter. Change it, then restart the Pi (`sudo reboot`) |
-| `Permission denied: '/dev/usb/lp0'` | Log out and in again. If it stays: `sudo usermod -aG lp $USER` |
-| `No such file or directory`, or `No module named mynews` | Go to the project folder and open the environment: `cd ~/mynews && source .venv/bin/activate` |
-| The QR code opens the wrong address | Set `[web] host` to the Pi's IP address, then `deploy/deploy.sh` |
 
 </details>
 

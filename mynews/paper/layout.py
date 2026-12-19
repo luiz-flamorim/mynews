@@ -16,6 +16,7 @@ installed on the computer.
 from __future__ import annotations
 
 import io
+import sys
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -138,9 +139,16 @@ class Strip:
         art = Image.open(io.BytesIO(bytes(png))).convert("L")
         self.image.paste(BLACK, (x, y), art.point(lambda grey: 255 if grey < 128 else 0))
 
-    def drawing(self, file: str, x: int, y: int, width: int) -> None:
-        """An SVG file named in the settings."""
-        self.svg((PROJECT_ROOT / file).read_text(encoding="utf-8"), x, y, width)
+    def drawing(self, file: str, x: int, y: int, width: int) -> bool:
+        """An SVG file named in the settings. False if there's none: a bad file never stops the print."""
+        if not file:
+            return False
+        try:
+            self.svg((PROJECT_ROOT / file).read_text(encoding="utf-8"), x, y, width)
+        except (OSError, ValueError) as problem:
+            print(f"warning: can't use the drawing {file} ({type(problem).__name__}): left out", file=sys.stderr)
+            return False
+        return True
 
     def icon(self, name: str, x: int, y: int, size: int, stroke: int) -> None:
         """A Tabler icon with lines exactly `stroke` dots thick."""
