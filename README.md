@@ -66,6 +66,9 @@ While the environment is open, the terminal shows `(.venv)`. To close it, type `
 Make the newspaper yours in `config/settings.toml`. Everything here is optional: without it, the cover shows
 the name "My News" and the back cover only the QR code and the games' answers.
 
+<details>
+<summary><b>What you can personalise</b></summary>
+
 | What | Settings | Good to know |
 |---|---|---|
 | **The name** | `[cover]` `title` | Printed as text, when there's no logo |
@@ -76,6 +79,8 @@ the name "My News" and the back cover only the QR code and the games' answers.
 | **The games** | `[games]` `enabled`, `sudoku_title`, `words_title`, `words_note` | Switch them off, or write the texts in your language |
 | **The photos** | `[spread]` `photos` | Up to how many per paper |
 | **The time** | `[schedule]` `daily_at` | When it's printed every morning |
+
+</details>
 
 **To use your own logo:** put the file in a `logo/` folder inside the project, and write its path in the
 settings:
@@ -338,18 +343,39 @@ sudo systemctl start mynews-daily                         # collect and print, l
 
 </details>
 
-<details>
-<summary><b>3. Update it after changes on your computer</b></summary>
-
-```bash
-deploy/deploy.sh
-```
-
-It copies your changes (code, sources and settings), updates the libraries and restarts the services. By
-hand: the `rsync` command in step 1, then `bash ~/mynews/deploy/pi/update.sh` on the Pi.
-
-The news collected on the Pi is never touched.
-
 </details>
+
+<details>
+<summary><b>Updating the Raspberry Pi</b></summary>
+
+Change the code, sources and settings on your computer, never on the Pi. Try them there with the preview, then
+sync the project to the Pi. The Pi gets an exact copy, so anything changed directly on it is replaced. The news
+it has collected is never touched.
+
+1. **Sync the files.** On your computer, from the project folder:
+
+   ```bash
+   rsync -av --delete --exclude-from=deploy/exclude.txt ./ <user>@<pi-address>:mynews/
+   ```
+
+2. **Update the Pi.** On the Pi (`ssh <user>@<pi-address>`):
+
+   ```bash
+   bash ~/mynews/deploy/pi/update.sh
+   ```
+
+   It updates the libraries and restarts the web page and the morning timer. It worked if it ends with:
+
+   ```
+   Done. The web page is on, and the newspaper is printed every day at 06:30.
+   ```
+
+3. **Print one now** (optional). On the Pi, this collects fresh news and prints it:
+
+   ```bash
+   sudo systemctl start mynews-daily
+   ```
+
+`deploy/deploy.sh` does steps 1 and 2 with one command, once `[deploy]` `target` is set to `<user>@<pi-address>`.
 
 </details>
