@@ -1,4 +1,18 @@
+<div align="center">
+
 # My News
+
+**A small folded newspaper, printed at home every morning.**
+
+![Python 3.11+](https://img.shields.io/badge/Python-3.11+-black?logo=python&logoColor=white)
+![Raspberry Pi Zero 2 W](https://img.shields.io/badge/Raspberry%20Pi-Zero%202%20W-black?logo=raspberrypi&logoColor=white)
+![Thermal printer, 80 mm](https://img.shields.io/badge/Thermal%20printer-80%20mm-black)
+
+<img src="docs/newspaper.png" alt="The newspaper's pages: the cover, one paper's double page, the games and the back cover" width="820">
+
+<sub>A sample with made-up stories: the cover, one paper's double page, the games and the back cover.</sub>
+
+</div>
 
 **A morning newspaper, the old-fashioned way.** Every morning, My News collects the front pages of your
 favourite papers and prints them as a small folded newspaper on a thermal receipt printer: a cover, a

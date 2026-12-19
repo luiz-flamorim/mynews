@@ -21,7 +21,7 @@ from mynews.storage import top_stories
 
 # The design, in mm from the top left corner of the margins. BASE = where the text stands.
 LOGO_W = 57.6
-TITLE_BASE, TITLE_PT = 13.0, 49          # without a logo; smaller if it's too wide
+TITLE_BASE, TITLE_PT = 14.6, 49          # without a logo; smaller if it's too wide
 DATE_BASE, DATE_PT = 2.1, 6
 
 HEADLINE_Y, HEADLINE_H = 21.0, 20.4
