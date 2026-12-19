@@ -1,0 +1,29 @@
+# TEMPLATE for a news source: what to collect. How to read it is in its scraper, example_paper.py.
+#
+# A source is two files with the same name (small letters, numbers and _):
+#   cp config/examples/sources/example_paper.toml config/sources/my_paper.toml
+#   cp config/examples/sources/example_paper.py mynews/scrapers/my_paper.py
+#
+# Check it:  python -m mynews --list     Try it:  python -m mynews --source my_paper --stdout
+# Your files in config/sources/ are private: git ignores them.
+
+name = "Example Paper"
+language = "en"               # "en", "pt", ... Nothing is translated.
+enabled = true                # false = skip this source
+# top_items = 5               # its own number of top stories (default: top_items_per_source in settings.toml)
+# max_items_per_feed = 10     # its own number of stories to read from each section
+
+# One [[feeds]] block per section. When the top stories are picked, sections take turns in this order.
+# Choose the paper's front page (the editors' own selection) rather than its latest news.
+[[feeds]]
+name = "Front page"
+url = "https://example.com/rss.xml"
+# enabled = false             # skip this section
+# max_items = 15              # its own number of stories to read
+# type = "rss"                # "rss" (default), or another one that the scraper has a read_<type>() for
+# Any other line here goes to the scraper, as feed.options
+
+[[feeds]]
+name = "Technology"
+url = "https://example.com/technology/rss.xml"
+enabled = false

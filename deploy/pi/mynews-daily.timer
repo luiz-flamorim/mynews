@@ -1,0 +1,11 @@
+# Starts mynews-daily.service every day at [schedule] daily_at.
+# If the Pi is off at that time, it doesn't print later in the day.
+[Unit]
+Description=My News every day at @TIME@
+
+[Timer]
+OnCalendar=*-*-* @TIME@:00
+Persistent=false
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,112 @@
+# TEMPLATE for config/settings.toml, and the list of every setting with its default value.
+# Copy it:  cp config/examples/settings.example.toml config/settings.toml
+# Your own copy is private: git ignores it. Leave a setting out of it to use the value below.
+
+# ── Collecting ────────────────────────────────────────────────────────────────────────────────
+# The folder for the collected news, inside the project.
+output_dir = "data"
+# How long to wait for a website, and the name the app gives itself.
+timeout_seconds = 20
+user_agent = "MyNews/0.1 (personal morning digest)"
+# How many stories to read from each section. A source or a section can have its own.
+max_items_per_feed = 10
+# How many of them are the source's top stories: the first ones in the editors' own order. These are
+# printed, and come first on the web page. It means "up to": a paper with fewer gives what it has.
+# A source can have its own `top_items`.
+top_items_per_source = 5
+
+# ── The web page ──────────────────────────────────────────────────────────────────────────────
+[web]
+# The page's port. The QR code uses it too. After changing it, restart the server.
+port = 8000
+# The address in the QR code (without "http://" or the port): the Raspberry Pi's IP address. Reserve
+# it on your router so it never changes. Empty = the address of the computer that draws the newspaper.
+host = ""
+# The port of the newspaper preview, on this computer only.
+preview_port = 8001
+
+# ── The printer ───────────────────────────────────────────────────────────────────────────────
+# See PRINTER.md.
+[printer]
+# "usb" or "network".
+connection = "usb"
+# Network: the printer's IP address (reserve it on your router) and port.
+host = ""
+port = 9100
+# USB on Linux: where the printer shows up.
+usb_device = "/dev/usb/lp0"
+# USB on a Mac: the printer's ids, used when usb_device doesn't exist. Birch CV2: 0x1FC9 and 0x2016.
+usb_vendor_id = 0
+usb_product_id = 0
+# How many seconds to wait for the printer.
+timeout = 10
+# The python-escpos printer profile. TM-T20II = an Epson-compatible 80 mm printer.
+profile = "TM-T20II"
+# Cut the paper at the end, after this many blank lines (0 = right after the print).
+cut = true
+cut_feed_lines = 0
+# The folder for python-escpos's cache, inside the project.
+cache_dir = ".escpos-cache"
+
+# ── The newspaper ─────────────────────────────────────────────────────────────────────────────
+[layout]
+# The printer: 8 dots per mm (203 dpi), 576 dots across (72 mm).
+dots_per_mm = 8
+paper_dots = 576
+# The paper's full width, in mm. The printer can't reach its edges.
+paper_mm = 80
+# A page's width along the paper, and its margins from the edge of the paper, in mm.
+page_mm = 75
+margin_mm = 5
+
+[fonts]
+# The font files (.ttf or .otf). Put your own in fonts/ (never committed), if their licence allows it.
+headline = "mynews/paper/fonts/SourceSerif4-Bold.otf"
+text = "mynews/paper/fonts/SourceSerif4-Regular.otf"
+# For figures that stand alone, like the temperature: a font with lining figures of equal width.
+numerals = "mynews/paper/fonts/SourceSerif4-Regular.otf"
+
+[cover]
+# The newspaper's name. A logo replaces it: an SVG file made of shapes, e.g. "logo/my-logo.svg".
+title = "My News"
+logo = ""
+
+[weather]
+# Today's weather on the cover, from Open-Meteo (free, no key).
+enabled = false
+# Your place: find its coordinates at https://www.latlong.net
+latitude = 0.0
+longitude = 0.0
+api_url = "https://api.open-meteo.com/v1/forecast"
+
+[spread]
+# Up to this many stories per source get a photo, picked at random.
+photos = 2
+
+[games]
+# A Sudoku (harder every day from Monday to Sunday) and a word search from the day's headlines.
+enabled = true
+sudoku_title = "Sudoku"
+words_title = "Word search"
+# The note under the letters. {count} = how many words there are.
+words_note = "Find {count} words from today's headlines. They run across and down, without accents."
+
+[back]
+# The back cover. Leave any of these empty to skip it. logo and picture are SVG files made of shapes.
+logo = ""
+title = ""
+picture = ""
+# The text under the QR code, and the title of the games' answers.
+note = "Read the full edition!"
+answers_title = "Answers"
+
+# ── The Raspberry Pi ──────────────────────────────────────────────────────────────────────────
+[schedule]
+# When to collect the news and print it, every day (24-hour HH:MM, in the Pi's time zone).
+daily_at = "06:30"
+
+[deploy]
+# Where deploy/deploy.sh copies the project: the Pi's login, e.g. "<user>@mynews.local",
+# and a folder in its home (no spaces).
+target = ""
+remote_dir = "mynews"

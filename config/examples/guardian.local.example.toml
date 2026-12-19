@@ -1,0 +1,9 @@
+# TEMPLATE for config/guardian.local.toml (PRIVATE, git-ignored).
+# To use it: cp config/examples/guardian.local.example.toml config/guardian.local.toml
+#
+# Words that must never appear in committed files: your name, usernames, street, phone, ...
+# Matching ignores upper/lower case. Keep this file private: listing them in a tracked file
+# would leak them.
+personal_terms = [
+  # "your-username",
+]

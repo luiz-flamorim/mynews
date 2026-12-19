@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My News</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <p class="kicker">My News</p>
+      <h1 id="date">&nbsp;</h1>
+      <p class="summary" id="count"></p>
+    </header>
+
+    <nav class="menu" aria-label="Choose a day">
+      <a class="button" id="newer" href="#">&larr; Newer</a>
+      <select class="button" id="day-select" aria-label="All days"></select>
+      <a class="button" id="older" href="#">Older &rarr;</a>
+    </nav>
+
+    <div id="news" aria-live="polite"></div>
+    <p class="message" id="message" hidden></p>
+
+    <footer>
+      <p>Collected from each paper's own feeds and front pages.</p>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

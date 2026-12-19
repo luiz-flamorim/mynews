@@ -1,0 +1,18 @@
+# What deploy/deploy.sh never copies to the Raspberry Pi (one rsync pattern per line).
+# It's also never deleted there, so the Pi keeps its own news and Python environment.
+
+# Hidden folders and files at the top: git, the Python environment, caches, local tools
+/.*
+/data/
+/config/guardian.local.toml
+__pycache__/
+*.py[cod]
+*.tmp
+.DS_Store
+# The editable versions of drawings (the newspaper uses the .svg ones)
+*.ai
+# Secrets, in case there are ever any
+.env
+*.key
+*.pem
+secrets*

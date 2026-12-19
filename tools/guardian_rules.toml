@@ -1,0 +1,52 @@
+# Guardian rules (tracked, generic, safe to publish).
+# Personal words to watch for (your name, username, ...) go in the PRIVATE file
+# config/guardian.local.toml (template: config/examples/guardian.local.example.toml).
+#
+# To allow a single line that is a false alarm, add the marker  guardian: allow  to that line.
+
+# Files that must never be committed, even if forced past .gitignore (fnmatch patterns).
+forbidden_paths = [
+  "config/sources/*",
+  "config/settings.toml",
+  "config/guardian.local.toml",
+  "data/*",
+  "logo/*",
+  "fonts/*",
+  ".*",
+  "*.env",
+  "*.key",
+  "*.pem",
+  "*secret*",
+  "*.local.*",
+]
+# Exceptions to forbidden_paths.
+allowed_paths = [
+  "config/sources/README.md",
+  "config/examples/guardian.local.example.toml",
+  ".gitignore",
+  ".githooks/*",
+]
+
+# Files never scanned for content (the rules themselves, binary-like assets).
+skip_content = [
+  "tools/guardian_rules.toml",
+  "*.png", "*.jpg", "*.jpeg", "*.gif", "*.ico", "*.pdf", "*.woff", "*.woff2",
+]
+
+# Email domains that are fine to mention (placeholders, documentation).
+allowed_email_domains = ["example.com", "example.org"]
+
+# Content patterns: [name, regular expression]. Matched line by line.
+patterns = [
+  ["private key block",      '-----BEGIN [A-Z ]*PRIVATE KEY-----'],
+  ["API key (sk-...)",      '\bsk-[A-Za-z0-9_\-]{20,}'],
+  ["GitHub token",           '\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}'],
+  ["AWS access key",         '\bAKIA[0-9A-Z]{16}\b'],
+  ["Google API key",         '\bAIza[0-9A-Za-z_\-]{35}\b'],
+  ["Slack token",            '\bxox[abprs]-[A-Za-z0-9\-]{10,}'],
+  ["secret assignment",      '''(?i)\b(api[_-]?key|secret|token|password|passwd|auth)\b[^\n]{0,20}[:=]\s*["'][^"'\s]{8,}["']'''],
+  ["home folder path",       '/(Users|home)/[A-Za-z0-9._\-]+/'],
+  ["private network IP",     '\b(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3})\b'],
+  ["credentials in URL",     '\b[a-z][a-z0-9+.\-]*://[^/\s:@]+:[^/\s@]+@'],
+  ["email address",          '\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b'],
+]

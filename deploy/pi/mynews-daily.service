@@ -1,0 +1,16 @@
+# The morning run: collect the news, then print the newspaper. Started by mynews-daily.timer.
+# To run it now: sudo systemctl start mynews-daily
+[Unit]
+Description=My News: collect the news and print the newspaper
+Wants=network-online.target time-sync.target
+After=network-online.target time-sync.target
+
+[Service]
+Type=oneshot
+User=@USER@
+SupplementaryGroups=lp
+WorkingDirectory=@DIR@
+Environment=PYTHONUNBUFFERED=1
+# The "-" means: print even if a source failed. The newspaper has what was collected.
+ExecStart=-@DIR@/.venv/bin/python -m mynews
+ExecStart=@DIR@/.venv/bin/python -m mynews.paper --print

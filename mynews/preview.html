@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout preview</title>
+<style>
+  :root { --ink: #000; --soft: #555; --line: #ddd; --guide: #0bf; --page: min(40rem, 46vw);
+          --mono: "Courier New", Courier, "Nimbus Mono PS", "Liberation Mono", monospace; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 2rem 1.75rem; font: 1rem/1.65 var(--mono); color: var(--ink); background: #fff; }
+  form { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; justify-content: center; margin-bottom: 2rem; font-size: 0.875rem; }
+  select { font: inherit; color: inherit; background: #fff; border: 0.0625rem solid var(--ink); }
+  #status { text-align: center; color: var(--soft); white-space: pre-wrap; }
+  #status:empty { display: none; }
+  #pages { display: flex; flex-direction: column; align-items: center; gap: 2.5rem; }
+  .sheet { display: flex; }
+  .strip { flex-direction: row !important; align-items: flex-start !important; gap: 0 !important; overflow-x: auto; --page: 18rem; }
+  .page { position: relative; flex: none; width: var(--page); height: calc(var(--page) * var(--paper) / var(--wide));
+          overflow: hidden; outline: 0.0625rem solid var(--line); outline-offset: -0.0625rem; }
+  .page img { position: absolute; top: calc(var(--page) * var(--edge) / var(--wide)); height: calc(var(--page) * var(--print) / var(--wide)); width: auto; max-width: none;
+              left: calc(var(--page) * -1 * var(--n)); }
+  .page::after { content: ""; position: absolute; inset: calc(var(--page) * var(--margin) / var(--wide)); border: 0.0625rem solid var(--guide); pointer-events: none; }
+  .plain .page::after { display: none; }
+</style>
+</head>
+<body>
+<form>
+  <label>Day <select id="day"></select></label>
+  <label><input type="checkbox" id="guides" checked> Margins</label>
+  <label><input type="checkbox" id="all"> Unfolded</label>
+</form>
+<p id="status">Drawing…</p>
+<div id="pages"></div>
+<script>
+  const $ = id => document.getElementById(id);
+  const pages = $("pages");
+  let info;
+
+  async function draw() {
+    $("status").textContent = "Drawing…";
+    const response = await fetch("strip.png?date=" + $("day").value);
+    if (!response.ok) { $("status").textContent = await response.text(); return; }
+    const src = URL.createObjectURL(await response.blob());
+    const strip = new Image();
+    strip.src = src;
+    await strip.decode();
+    const l = info.layout, count = Math.round(strip.naturalWidth / (l.page_mm * l.dots_per_mm));
+    const sheets = [];
+    for (let n = 0; n < count; n++) {
+      const page = document.createElement("div"), img = new Image();
+      page.className = "page";
+      page.style.setProperty("--n", n);
+      img.src = src;
+      img.alt = "Page " + (n + 1);
+      page.append(img);
+      // The cover alone, then facing pages in pairs, then the last page alone.
+      if (n === 0 || n % 2 === 1) {
+        const sheet = document.createElement("div");
+        sheet.className = "sheet";
+        sheets.push(sheet);
+      }
+      sheets.at(-1).append(page);
+    }
+    pages.replaceChildren(...sheets);
+    $("status").textContent = "";
+    show();
+  }
+
+  function show() {
+    pages.className = ($("guides").checked ? "" : "plain ") + ($("all").checked ? "strip" : "");
+  }
+
+  (async () => {
+    const response = await fetch("info.json");
+    if (!response.ok) { $("status").textContent = await response.text(); return; }
+    info = await response.json();
+    const l = info.layout, print = l.paper_dots / l.dots_per_mm;
+    for (const [name, value] of Object.entries({ wide: l.page_mm, paper: l.paper_mm, print, edge: (l.paper_mm - print) / 2, margin: l.margin_mm }))
+      document.documentElement.style.setProperty("--" + name, value);
+    for (const day of info.days) $("day").add(new Option(day.split("-").reverse().join("/"), day));
+    $("day").onchange = draw;
+    $("guides").onchange = $("all").onchange = show;
+    draw();
+  })();
+</script>
+</body>
+</html>

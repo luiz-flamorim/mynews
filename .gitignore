@@ -1,0 +1,30 @@
+# What git must never track: everything personal stays on this computer.
+# Templates that are safe to publish are in config/examples/.
+
+# Hidden folders and files: the Python environment, caches, temporary files, local tools
+/.*
+!/.gitignore
+!/.githooks/
+__pycache__/
+*.py[cod]
+*.tmp
+.DS_Store
+
+# Your news sources and settings
+config/sources/*
+!config/sources/README.md
+config/settings.toml
+config/guardian.local.toml
+
+# Your logo, and fonts you have a licence for
+/logo/
+/fonts/
+
+# The collected news
+/data/
+
+# Secrets, in case there are ever any
+.env
+*.key
+*.pem
+secrets*
