@@ -32,8 +32,8 @@ A quick reference for the My News printer: what it is, how it's connected, and w
 
 ## Printing with it
 
-- **`mynews/printer.py`** is a separate module with no links to the rest of My News: copy the file into any
-  project. The top of the file explains how it works and has all its default settings. In short:
+- **`mynews/printer.py`** is a separate module with no links to the rest of My News: it works on its own
+  in any project (ask first: see [LICENSE](LICENSE)). The top of the file explains how it works and has all its default settings. In short:
 
   ```python
   from mynews.printer import Receipt, ThermalPrinter

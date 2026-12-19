@@ -27,8 +27,23 @@ Raspberry Pi, the web page is only reachable on your home Wi-Fi, and your source
 of git. And it keeps **two languages, no translation**: English and Portuguese stories are printed as
 they are, accents included.
 
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/photo-cover.jpg" alt="The cover" width="190"><br><sub>The cover</sub></td>
+    <td align="center"><img src="docs/photo-spread.jpg" alt="A paper's double page" width="190"><br><sub>A paper's double page</sub></td>
+    <td align="center"><img src="docs/photo-games.jpg" alt="Sudoku and word search" width="190"><br><sub>Sudoku and word search</sub></td>
+    <td align="center"><img src="docs/photo-unfolded.jpg" alt="Folded, and before folding" width="190"><br><sub>Folded, and before folding</sub></td>
+  </tr>
+</table>
+
+## The news belongs to its publishers
+
+This project is for personal use at home. The stories and pictures it collects belong to the papers that
+published them: print them for yourself, and please don't republish, share or sell them. If you enjoy a paper,
+consider subscribing to it.
+
 ---
-Contents: [Use](#use) · [Personalisation](#personalisation) · [Commands](#commands) · [Sources](#sources) · [Configurations](#configurations)
+Contents: [Use](#use) · [Personalisation](#personalisation) · [Commands](#commands) · [Sources](#sources) · [Configurations](#configurations) · [Licence](#licence)
 
 ---
 
@@ -305,7 +320,7 @@ top of the files in `mynews/paper/` would have to change too.
 | `mynews/__main__.py` | Collects the day's news |
 | `mynews/scrapers/` | One scraper per source, and the parts they share (`base.py`, `rss.py`) |
 | `mynews/paper/` | The newspaper, one file per part: cover, spreads, games, back cover. Each has its design values at the top |
-| `mynews/printer.py` | The printer. A separate module you can reuse in other projects |
+| `mynews/printer.py` | The printer. A separate module that also works on its own |
 | `mynews/server.py`, `web/` | The web page |
 | `mynews/preview.py` | The preview |
 | `mynews/config.py`, `net.py`, `storage.py`, `models.py`, `weather.py` | Settings, network, saved files, the shape of a story, weather |
@@ -416,3 +431,10 @@ it has collected is never touched.
 `deploy/deploy.sh` does steps 1 and 2 with one command, once `[deploy]` `target` is set to `<user>@<pi-address>`.
 
 </details>
+
+## Licence
+
+**Please ask before using this project.** You're welcome to read the code and learn from it, but to use, copy,
+change or publish it, you need permission first:
+[open an issue](https://github.com/luiz-flamorim/mynews/issues) and say what you'd like to do. The details are
+in [LICENSE](LICENSE). The font and the icons have their own, open licences.

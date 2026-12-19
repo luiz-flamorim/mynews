@@ -1,0 +1,24 @@
+Copyright (c) 2026 Luiz Amorim. All rights reserved.
+
+Please ask me before using this project.
+
+You're welcome to read the code and learn from it here. To use, copy, change, publish or sell it, or any part
+of it, you need my written permission first. Ask by opening an issue:
+
+    https://github.com/luiz-flamorim/mynews/issues
+
+Tell me what you'd like to do with it. Without my permission, no licence is granted.
+
+The project is provided as it is, without any warranty. I'm not liable for any damage that comes from using it.
+
+
+What isn't mine
+---------------
+
+These parts come with the project under their own licences, which still apply to them:
+
+- Source Serif 4 font: SIL Open Font License 1.1, see mynews/paper/fonts/OFL-SourceSerif4.txt
+- Tabler icons: MIT License, see mynews/paper/icons/LICENSE-tabler.txt
+
+The news stories and pictures the project collects, or that can be seen in its photos, belong to their
+publishers.

@@ -1,7 +1,7 @@
 """Thermal receipt printer: build a receipt, preview it as text, or print it (ESC/POS).
 
-A self-contained module. It imports nothing from My News, so it can be copied into another
-project as it is. Written for an 80 mm ESC/POS printer (Birch CV2, see PRINTER.md), but it
+A self-contained module. It imports nothing from My News, so it works on its own in another
+project (ask first: see LICENSE). Written for an 80 mm ESC/POS printer (Birch CV2, see PRINTER.md), but it
 works with most Epson-compatible receipt printers.
 
 HOW IT WORKS
