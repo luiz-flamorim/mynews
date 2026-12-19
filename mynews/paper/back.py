@@ -5,16 +5,12 @@ Everything on it comes from [back] in config/settings.toml. Empty settings are l
 
 from __future__ import annotations
 
-import io
-
-import segno
-from PIL import Image
-
 from mynews.config import Settings
 from mynews.paper.games import Games
 from mynews.paper.layout import BLACK, MEDIUM, Page
 from mynews.paper.sudoku import draw_solution
 from mynews.paper.word_search import WordSearch
+from mynews.qr import qr_code
 
 # The design, in mm from the top left corner of the margins. BASE = where the text stands.
 LOGO_Y, LOGO_W = 0.8, 14.4
@@ -23,7 +19,6 @@ TITLE_RULE, RULE_SPACE = 15.8, 1.5       # the space left around letters that ha
 PICTURE_X, PICTURE_Y, PICTURE_W = 4.4, 18.9, 28.7
 
 QR_MIDDLE, QR_Y, QR_W = 49.0, 22.9, 22.0
-QR_CORRECTION = "m"                      # still readable with 15% of it damaged
 NOTE_BASE, NOTE_PT = 49.2, 6
 
 ANSWERS_TOP, ANSWERS_BOTTOM = 53.8, 69.7
@@ -59,15 +54,6 @@ def draw_title_rule(page: Page) -> None:
     for i in range(band.width):
         if not any(has_ink[max(0, i - space):i + space + 1]):
             strip.rule(box.x + i, y, 1, MEDIUM)
-
-
-def qr_code(url: str, width: int) -> Image.Image:
-    """A QR code up to this wide, with whole dots per square so every edge is sharp."""
-    code = segno.make(url, error=QR_CORRECTION, micro=False)
-    squares, _ = code.symbol_size(border=0)
-    png = io.BytesIO()
-    code.save(png, kind="png", border=0, scale=max(1, width // squares))
-    return Image.open(png).convert("1")
 
 
 def draw_answers(page: Page, title: str, games: Games) -> None:

@@ -319,11 +319,17 @@ top of the files in `mynews/paper/` would have to change too.
 |---|---|
 | `mynews/__main__.py` | Collects the day's news |
 | `mynews/scrapers/` | One scraper per source, and the parts they share (`base.py`, `rss.py`) |
-| `mynews/paper/` | The newspaper, one file per part: cover, spreads, games, back cover. Each has its design values at the top |
+| `mynews/paper/` | The newspaper, one file per part, each with its design values at the top: |
+| · `cover.py`, `spread.py`, `back.py` | The cover, a paper's double page, the back cover |
+| · `sudoku.py`, `word_search.py` | The games, one file each. `games.py` puts them on their double page |
+| · `pictures.py` | Turns photos into black and white dots |
+| · `layout.py`, `inside.py` | How to draw on the paper, and what the inside pages share |
+| `mynews/weather.py` | Today's weather |
+| `mynews/qr.py` | The QR code |
 | `mynews/printer.py` | The printer. A separate module that also works on its own |
 | `mynews/server.py`, `web/` | The web page |
 | `mynews/preview.py` | The preview |
-| `mynews/config.py`, `net.py`, `storage.py`, `models.py`, `weather.py` | Settings, network, saved files, the shape of a story, weather |
+| `mynews/config.py`, `net.py`, `storage.py`, `models.py` | Settings, network, saved files, the shape of a story |
 | `deploy/` | Copies the project to the Raspberry Pi and sets it up |
 | `data/` | The collected news: one file per day, and its pictures |
 
