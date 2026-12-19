@@ -27,82 +27,23 @@ back to read every story on your phone (same Wi-Fi). The web page is always on, 
 **Print it again**, from your computer:
 
 ```bash
-ssh <user>@<pi-address> "cd mynews && .venv/bin/python -m mynews.paper --print"
+ssh <user>@<pi-address> "cd mynews && source .venv/bin/activate && python -m mynews.paper --print"
 ```
 
 **On your computer** (for testing and layout), from the project folder:
 
 ```bash
-.venv/bin/python -m mynews             # collect today's news
-.venv/bin/python -m mynews.preview     # see the newspaper in your browser (Ctrl+C to stop)
-.venv/bin/python -m mynews.paper --print    # print it
-.venv/bin/python -m mynews.server      # the web page, at http://localhost:8000 (Ctrl+C to stop)
+source .venv/bin/activate          # open the environment, once per terminal window
+python -m mynews                   # collect today's news
+python -m mynews.preview           # see the newspaper in your browser (Ctrl+C to stop)
+python -m mynews.paper --print     # print it
+python -m mynews.server            # the web page, at http://localhost:8000 (Ctrl+C to stop)
 ```
 
 The preview always runs on your computer, because the Pi has no screen. It shows exactly the dots the printer would print. Reload it after changing the code, settings,
 logo or fonts. You can pick a day, show the margins (they never print) or see all the pages unfolded.
 
-Tip: `source .venv/bin/activate` once per terminal window lets you type `python` instead of
-`.venv/bin/python`.
-
----
-
-## Install
-
-<details>
-<summary><b>1. Python and the environment</b></summary>
-
-You need Python 3.11 or newer. Check with `python3 --version`. Some computers come with an older
-one: if so, install a newer one (e.g. `brew install python@3.14`) and use it by name.
-
-```bash
-cd "path/to/My News"     # the project folder; keep the quotes if the path has spaces
-python3.14 -m venv .venv
-PIP_NO_CACHE_DIR=1 .venv/bin/pip install -r requirements.txt
-```
-
-`.venv` is a folder inside the project that holds the libraries; nothing else has to be installed. If it
-breaks (e.g. after moving the project), delete it with `rm -rf .venv` and install again.
-
-</details>
-
-<details>
-<summary><b>2. Your private settings and sources</b></summary>
-
-```bash
-cp config/examples/settings.example.toml config/settings.toml
-```
-
-Then add your first source: see [Sources](#sources). Git ignores your settings and sources, so they're
-never published.
-
-</details>
-
-<details>
-<summary><b>3. Check that it works</b></summary>
-
-```bash
-.venv/bin/python -m mynews --list      # your sources and sections, each [on ] or [off]
-.venv/bin/python -m mynews             # collect the news
-.venv/bin/python -m mynews.preview     # see the newspaper
-```
-
-</details>
-
-<details>
-<summary><b>4. The privacy check before commits</b></summary>
-
-`tools/guardian.py` looks for secrets, personal details and private files before every commit. Switch it
-on once, and list your personal words (name, street, ...) in its private file:
-
-```bash
-git config core.hooksPath .githooks
-cp config/examples/guardian.local.example.toml config/guardian.local.toml
-```
-
-Check everything at any time with `.venv/bin/python tools/guardian.py --all`.
-
-</details>
+While the environment is open, the terminal shows `(.venv)`. To close it, type `deactivate`.
 
 ---
 
@@ -111,7 +52,8 @@ Check everything at any time with `.venv/bin/python tools/guardian.py --all`.
 **Print the newspaper:**
 
 ```bash
-.venv/bin/python -m mynews.paper --print
+source .venv/bin/activate
+python -m mynews.paper --print
 ```
 
 It prints the newest collected day. The Raspberry Pi does this by itself every day at 06:30, right after
@@ -120,7 +62,11 @@ collecting the news.
 <details>
 <summary><b>All other commands</b></summary>
 
-Type `.venv/bin/python`, or just `python` if the environment is open. Every command has `--help`.
+Open the environment first, once per terminal window. Every command has `--help`.
+
+```bash
+source .venv/bin/activate
+```
 
 | Command | What it does |
 |---|---|
@@ -154,13 +100,17 @@ Collected now:
 | `config/sources/<name>.toml` | What to collect: the sections, each on or off, and how many stories. Private |
 | `mynews/scrapers/<name>.py` | How to read that paper |
 
+<details>
+<summary><b>Adding a new source</b></summary>
+
 **To add one**, copy the two templates, change them, and check:
 
 ```bash
+source .venv/bin/activate
 cp config/examples/sources/example_paper.toml config/sources/my_paper.toml
 cp config/examples/sources/example_paper.py mynews/scrapers/my_paper.py
-.venv/bin/python -m mynews --list
-.venv/bin/python -m mynews --source my_paper --stdout
+python -m mynews --list
+python -m mynews --source my_paper --stdout
 ```
 
 Nothing else changes: the newspaper gets a new double page, and the web page a new section. If the paper
@@ -171,14 +121,66 @@ homepage: `mynews/scrapers/folha.py` is the example to follow.
 *up to*: with `top_items = 20`, a paper with only 8 stories gives 8. Several sections take turns
 (UK 1, Technology 1, UK 2, ...).
 
+</details>
+
 ---
 
-## Settings
+## Configurations
 
 <details>
-<summary><b>config/settings.toml</b></summary>
+<summary><b>Install</b></summary>
 
-Every setting is explained in the file itself. Leave one out to use its default value, from
+1. **Python and the environment**
+
+   You need Python 3.11 or newer. Check with `python3 --version`. Some computers come with an older
+   one: if so, install a newer one (e.g. `brew install python@3.14`) and use it by name.
+
+   ```bash
+   cd "path/to/My News"     # the project folder; keep the quotes if the path has spaces
+   python3.14 -m venv .venv
+   source .venv/bin/activate
+   PIP_NO_CACHE_DIR=1 pip install -r requirements.txt
+   ```
+
+   `.venv` is a folder inside the project that holds the libraries; nothing else has to be installed. If it
+   breaks (e.g. after moving the project), delete it with `rm -rf .venv` and install again.
+
+2. **Your private settings and sources**
+
+   ```bash
+   cp config/examples/settings.example.toml config/settings.toml
+   ```
+
+   Then add your first source: see [Sources](#sources). Git ignores your settings and sources, so they're
+   never published.
+
+3. **Check that it works**
+
+   ```bash
+   source .venv/bin/activate
+   python -m mynews --list      # your sources and sections, each [on ] or [off]
+   python -m mynews             # collect the news
+   python -m mynews.preview     # see the newspaper
+   ```
+
+4. **The privacy check before commits**
+
+   `tools/guardian.py` looks for secrets, personal details and private files before every commit. Switch it
+   on once, and list your personal words (name, street, ...) in its private file:
+
+   ```bash
+   git config core.hooksPath .githooks
+   cp config/examples/guardian.local.example.toml config/guardian.local.toml
+   ```
+
+   Check everything at any time with `python tools/guardian.py --all`.
+
+</details>
+
+<details>
+<summary><b>Newspaper configuration</b></summary>
+
+These settings are in `config/settings.toml`. Each one is explained in the file itself. Leave one out to use its default value, from
 `config/examples/settings.example.toml`.
 
 | Setting | What it does |
@@ -325,7 +327,8 @@ Plug the printer into the Pi's **USB** port, switch it on, then on the Pi:
 lsusb                      # should list: 1fc9:2016 NXP Semiconductors USB Printer P
 groups                     # should include: lp (if not, log out and in again)
 cd ~/mynews
-.venv/bin/python -m mynews.printer --usb /dev/usb/lp0     # the test receipt
+source .venv/bin/activate
+python -m mynews.printer --usb /dev/usb/lp0               # the test receipt
 sudo systemctl start mynews-daily                         # collect and print, like every morning
 ```
 
@@ -353,7 +356,7 @@ The news collected on the Pi is never touched.
 | `systemctl status mynews-server` | Is the web page running? |
 | `systemctl list-timers mynews-daily.timer` | When is the next morning run? |
 | `sudo systemctl start mynews-daily` | Collect and print now |
-| `cd ~/mynews && .venv/bin/python -m mynews.paper --print` | Print the newest day again |
+| `cd ~/mynews && source .venv/bin/activate && python -m mynews.paper --print` | Print the newest day again |
 | `journalctl -u mynews-daily -n 30` | What happened in the last morning run |
 | `journalctl -u mynews-server -n 30` | The web page's recent messages |
 
@@ -368,7 +371,7 @@ The news collected on the Pi is never touched.
 | SSH is slow, freezes, or `closed by remote host` | Usually power or Wi-Fi power saving. Check `uptime` (a few minutes = it restarted) and `vcgencmd get_throttled` (anything but `0x0` = low voltage). Switch Wi-Fi power saving off (step 2) |
 | `lsusb` doesn't list the printer, `dmesg` shows `error -71` | A bad USB cable or adapter. Change it, then restart the Pi (`sudo reboot`) |
 | `Permission denied: '/dev/usb/lp0'` | Log out and in again. If it stays: `sudo usermod -aG lp $USER` |
-| `.venv/bin/python: No such file or directory` | You're not in the project folder: `cd ~/mynews` first |
+| `No such file or directory`, or `No module named mynews` | Go to the project folder and open the environment: `cd ~/mynews && source .venv/bin/activate` |
 | The QR code opens the wrong address | Set `[web] host` to the Pi's IP address, then `deploy/deploy.sh` |
 
 </details>
