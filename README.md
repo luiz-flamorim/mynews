@@ -1,7 +1,5 @@
 # My News
 
-## Overview
-
 **A morning newspaper, the old-fashioned way.** Every morning, My News collects the front pages of your
 favourite papers and prints them as a small folded newspaper on a thermal receipt printer: a cover, a
 double page for each paper, a Sudoku and a word search, and a back cover. The QR code on the back opens
@@ -14,6 +12,9 @@ source is one settings file and one small scraper. It is **small and private**: 
 Raspberry Pi, the web page is only reachable on your home Wi-Fi, and your sources and settings stay out
 of git. And it keeps **two languages, no translation**: English and Portuguese stories are printed as
 they are, accents included.
+
+---
+Contents: [Use](#use) · [Commands](#commands) · [Sources](#sources) · [Configurations](#configurations)
 
 ---
 
@@ -45,7 +46,6 @@ logo or fonts. You can pick a day, show the margins (they never print) or see al
 
 While the environment is open, the terminal shows `(.venv)`. To close it, type `deactivate`.
 
----
 
 ## Commands
 
@@ -82,7 +82,6 @@ source .venv/bin/activate
 
 </details>
 
----
 
 ## Sources
 
@@ -123,7 +122,6 @@ homepage: `mynews/scrapers/folha.py` is the example to follow.
 
 </details>
 
----
 
 ## Configurations
 
