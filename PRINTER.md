@@ -21,7 +21,7 @@ A quick reference for the My News printer: what it is, how it's connected, and w
 
 | | Result |
 |---|---|
-| USB from a Mac | Works. No driver or printer setup needed |
+| USB from a computer (macOS) | Works. No driver or printer setup needed |
 | USB from the Raspberry Pi Zero 2 W | Works, through an OTG adapter. It shows up as `/dev/usb/lp0`; the user must be in the `lp` group |
 | Text, accents, bold, QR code, pictures, cut | Work, with the python-escpos profile `TM-T20II` |
 | Network (LAN) | Not tested |

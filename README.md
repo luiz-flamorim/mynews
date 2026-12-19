@@ -6,7 +6,7 @@
 favourite papers and prints them as a small folded newspaper on a thermal receipt printer: a cover, a
 double page for each paper, a Sudoku and a word search, and a back cover. The QR code on the back opens
 a simple web page on your phone with every story of the day and its link. It's written in Python and
-runs on a Raspberry Pi Zero 2 W at home; a Mac is used for testing and layout.
+runs on a Raspberry Pi Zero 2 W at home; a computer is used for testing and layout.
 
 The aim is **the front page, not the news feed**: each paper's own selection of its most important
 stories, in the editors' order, with no AI picking or ranking. It is **simple and modular**: a news
@@ -24,13 +24,13 @@ newspaper.** Fold it like a W with the cover outside; small ticks mark the folds
 back to read every story on your phone (same Wi-Fi). The web page is always on, at
 `http://<pi-address>:8000`.
 
-**Print it again**, from the Mac:
+**Print it again**, from your computer:
 
 ```bash
 ssh <user>@<pi-address> "cd mynews && .venv/bin/python -m mynews.paper --print"
 ```
 
-**On the Mac** (for testing and layout), from the project folder:
+**On your computer** (for testing and layout), from the project folder:
 
 ```bash
 .venv/bin/python -m mynews             # collect today's news
@@ -39,7 +39,7 @@ ssh <user>@<pi-address> "cd mynews && .venv/bin/python -m mynews.paper --print"
 .venv/bin/python -m mynews.server      # the web page, at http://localhost:8000 (Ctrl+C to stop)
 ```
 
-The preview shows exactly the dots the printer would print. Reload it after changing the code, settings,
+The preview always runs on your computer, because the Pi has no screen. It shows exactly the dots the printer would print. Reload it after changing the code, settings,
 logo or fonts. You can pick a day, show the margins (they never print) or see all the pages unfolded.
 
 Tip: `source .venv/bin/activate` once per terminal window lets you type `python` instead of
@@ -52,8 +52,8 @@ Tip: `source .venv/bin/activate` once per terminal window lets you type `python`
 <details>
 <summary><b>1. Python and the environment</b></summary>
 
-You need Python 3.11 or newer. Check with `python3 --version`. On a Mac, plain `python3` may be
-Apple's old Python 3.9: if so, install a newer one (e.g. `brew install python@3.14`) and use it by name.
+You need Python 3.11 or newer. Check with `python3 --version`. Some computers come with an older
+one: if so, install a newer one (e.g. `brew install python@3.14`) and use it by name.
 
 ```bash
 cd "path/to/My News"     # the project folder; keep the quotes if the path has spaces
@@ -124,28 +124,15 @@ Type `.venv/bin/python`, or just `python` if the environment is open. Every comm
 
 | Command | What it does |
 |---|---|
-| **Collect** | |
 | `python -m mynews` | Collect every source that's on, the weather and the pictures |
 | `python -m mynews --list` | Show every source and section, on or off |
 | `python -m mynews --source folha` | Collect only this source, even if it's off. Repeat `--source` for more |
 | `python -m mynews --stdout` | Show the news on screen instead of saving it |
-| **The newspaper** | |
-| `python -m mynews.preview` | See it in your browser |
-| `python -m mynews.paper` | Draw it as an image: `data/print/paper.png` |
+| `python -m mynews.preview` | Preview the newspaper in your browser (on your computer, not the Pi) |
+| `python -m mynews.paper` | Save the newspaper as an image: `data/print/paper.png` |
 | `python -m mynews.paper --print --date 2026-12-18` | Print an older day |
-| **The web page** | |
-| `python -m mynews.server` | Start it for this computer and your phone (`Ctrl+C` to stop) |
-| `python -m mynews.server --local` | Start it for this computer only |
-| **Tests** | |
-| `python -m mynews.weather` | Show today's weather |
-| `python -m mynews.printer` | Show the printer's test receipt on screen |
-| `python -m mynews.printer --usb-id 1fc9:2016` | Print it by USB from a Mac |
-| `python -m mynews.printer --usb /dev/usb/lp0` | Print it by USB from the Raspberry Pi |
-| `python -m mynews.printer --network <printer-ip>` | Print it over the network |
-| **Raspberry Pi (run on the Mac)** | |
-| `deploy/deploy.sh` | Copy your changes to the Pi and update it there |
-| `deploy/deploy.sh --setup` | The same, the first time |
-| `deploy/deploy.sh --dry-run` | Only show what would be copied |
+| `python -m mynews.server` | Start the web page for this computer and your phone (`Ctrl+C` to stop) |
+| `python -m mynews.server --local` | Start the web page for this computer only |
 
 </details>
 
@@ -203,7 +190,7 @@ Every setting is explained in the file itself. Leave one out to use its default 
 | `[web]` `port`, `preview_port` | The ports of the web page and of the preview |
 | `[web]` `host` | The address in the QR code: the Pi's IP address |
 | `[printer]` `connection` | `"usb"` or `"network"` |
-| `[printer]` `usb_device`, `usb_vendor_id`, `usb_product_id` | USB: the device on the Pi, or the printer's ids on a Mac |
+| `[printer]` `usb_device`, `usb_vendor_id`, `usb_product_id` | USB: the device on the Pi, or the printer's ids on a computer |
 | `[printer]` `host`, `port` | Network: the printer's address |
 | `[printer]` `timeout`, `profile`, `cut`, `cut_feed_lines`, `cache_dir` | Printer details |
 | `[layout]` `page_mm`, `margin_mm`, `paper_mm`, `paper_dots`, `dots_per_mm` | The pages and the paper |
@@ -263,14 +250,14 @@ In Raspberry Pi Imager:
 </details>
 
 <details>
-<summary><b>2. Connect from the Mac (SSH)</b></summary>
+<summary><b>2. Connect from your computer (SSH)</b></summary>
 
-Switch the Pi on and wait 3-5 minutes (the first start is slow). Then, on the Mac:
+Switch the Pi on and wait 3-5 minutes (the first start is slow). Then, on your computer:
 
 ```bash
 ssh <user>@mynews.local      # "yes" the first time, then your Pi password
 hostname -I                  # (on the Pi) its IP address, e.g. 192.168.1.x
-exit                         # back to the Mac
+exit                         # back to your computer
 ```
 
 `mynews.local` can be unreliable: from now on use the IP address, `ssh <user>@<pi-address>`.
@@ -296,7 +283,7 @@ cat ~/.ssh/id_ed25519.pub | ssh <user>@<pi-address> "mkdir -p ~/.ssh && chmod 70
 <details>
 <summary><b>3. Copy the project and set it up</b></summary>
 
-**On the Mac**, in `config/settings.toml`:
+**On your computer**, in `config/settings.toml`:
 
 ```toml
 [web]
@@ -321,7 +308,7 @@ print, and starts two services:
 **The same by hand:**
 
 ```bash
-rsync -av --delete --exclude-from=deploy/exclude.txt ./ <user>@<pi-address>:mynews/    # on the Mac
+rsync -av --delete --exclude-from=deploy/exclude.txt ./ <user>@<pi-address>:mynews/    # on your computer
 bash ~/mynews/deploy/pi/setup.sh                                                       # on the Pi
 ```
 
@@ -345,7 +332,7 @@ sudo systemctl start mynews-daily                         # collect and print, l
 </details>
 
 <details>
-<summary><b>5. Update it after changes on the Mac</b></summary>
+<summary><b>5. Update it after changes on your computer</b></summary>
 
 ```bash
 deploy/deploy.sh

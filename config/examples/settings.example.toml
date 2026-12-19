@@ -35,7 +35,7 @@ host = ""
 port = 9100
 # USB on Linux: where the printer shows up.
 usb_device = "/dev/usb/lp0"
-# USB on a Mac: the printer's ids, used when usb_device doesn't exist. Birch CV2: 0x1FC9 and 0x2016.
+# USB on a computer without it (macOS): the printer's ids, used when usb_device doesn't exist. Birch CV2: 0x1FC9 and 0x2016.
 usb_vendor_id = 0
 usb_product_id = 0
 # How many seconds to wait for the printer.
