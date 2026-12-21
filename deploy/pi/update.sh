@@ -5,11 +5,13 @@
 #        mynews-server   the web page, always on
 #        mynews-daily    collects the news and prints the newspaper, every day at daily_at
 #        mynews-restart  restarts the Pi every day at restart_at (empty = never)
+#        printstation    the print station's page, always on; its folder is emptied every day at clear_at
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 ROOT=$(pwd)
 PYTHON=.venv/bin/python
-UNITS=(mynews-server.service mynews-daily.service mynews-daily.timer mynews-restart.service mynews-restart.timer)
+UNITS=(mynews-server.service mynews-daily.service mynews-daily.timer mynews-restart.service mynews-restart.timer
+       printstation.service printstation-clean.service printstation-clean.timer)
 HH_MM='^([01][0-9]|2[0-3]):[0-5][0-9]$'
 
 case "$ROOT" in *" "*) echo "The project folder must not have spaces in its name: $ROOT"; exit 1 ;; esac
@@ -25,8 +27,13 @@ chmod 600 config/settings.toml config/sources/*.toml   # private: for this user 
 
 TIME=$("$PYTHON" -m mynews.config schedule daily_at)
 RESTART=$("$PYTHON" -m mynews.config schedule restart_at)
+CLEAR=$("$PYTHON" -m mynews.config printstation clear_at)
 if ! [[ "$TIME" =~ $HH_MM ]]; then
   echo "[schedule] daily_at must look like 06:30, not '$TIME'"
+  exit 1
+fi
+if ! [[ "$CLEAR" =~ $HH_MM ]]; then
+  echo "[printstation] clear_at must look like 03:00, not '$CLEAR'"
   exit 1
 fi
 if [ -n "$RESTART" ] && ! [[ "$RESTART" =~ $HH_MM ]]; then
@@ -36,12 +43,12 @@ fi
 
 echo "== Services"
 for unit in "${UNITS[@]}"; do
-  sed -e "s|@USER@|$(id -un)|g" -e "s|@DIR@|$ROOT|g" -e "s|@TIME@|$TIME|g" -e "s|@RESTART@|${RESTART:-00:00}|g" "deploy/pi/$unit" \
+  sed -e "s|@USER@|$(id -un)|g" -e "s|@DIR@|$ROOT|g" -e "s|@TIME@|$TIME|g" -e "s|@RESTART@|${RESTART:-00:00}|g" -e "s|@CLEAR@|$CLEAR|g" "deploy/pi/$unit" \
     | sudo tee "/etc/systemd/system/$unit" > /dev/null
 done
 sudo systemctl daemon-reload
-sudo systemctl enable --quiet mynews-server.service mynews-daily.timer
-sudo systemctl restart mynews-server.service mynews-daily.timer
+sudo systemctl enable --quiet mynews-server.service mynews-daily.timer printstation.service printstation-clean.timer
+sudo systemctl restart mynews-server.service mynews-daily.timer printstation.service printstation-clean.timer
 if [ -n "$RESTART" ]; then
   sudo systemctl enable --quiet mynews-restart.timer
   sudo systemctl restart mynews-restart.timer

@@ -32,11 +32,11 @@ A quick reference for the My News printer: what it is, how it's connected, and w
 
 ## Printing with it
 
-- **`mynews/printer.py`** is a separate module with no links to the rest of My News: it works on its own
+- **`printstation/printer.py`** is a separate module with no links to the rest of My News: it works on its own
   in any project (ask first: see [LICENSE](LICENSE)). The top of the file explains how it works and has all its default settings. In short:
 
   ```python
-  from mynews.printer import Receipt, ThermalPrinter
+  from printstation.printer import Receipt, ThermalPrinter
 
   receipt = Receipt(columns=48)
   receipt.center("HELLO", bold=True).rule("=")
@@ -47,8 +47,9 @@ A quick reference for the My News printer: what it is, how it's connected, and w
   ThermalPrinter(connection="usb", usb_device="/dev/usb/lp0").print(receipt)     # on paper
   ```
 
-- **Test receipt:** `python -m mynews.printer` shows it on screen. `--usb /dev/usb/lp0`,
+- **Test receipt:** `python -m printstation.printer` shows it on screen. `--usb /dev/usb/lp0`,
   `--usb-id 1fc9:2016` or `--network <printer-ip>` prints it.
+- **The print station** (`printstation/`) prints your own photos and PDFs from a web page.
 - **My News** sends the whole newspaper as one picture (`mynews/paper/`). Its printer settings are in
   `[printer]` in `config/settings.toml`.
 
@@ -60,7 +61,7 @@ A quick reference for the My News printer: what it is, how it's connected, and w
   drawn, not typed.
 - **Profile:** don't use python-escpos's `default` profile. It assumes 42 characters per line.
 - **Cache:** python-escpos writes a cache file when it's imported, by default in a new temporary folder
-  each time. `mynews/printer.py` always points it at `cache_dir`.
+  each time. `printstation/printer.py` always points it at `cache_dir`.
 
 ## To use another USB printer
 
@@ -70,7 +71,7 @@ Every USB printer has two ids, a vendor and a product. With the printer connecte
 - **On macOS:** `ioreg -p IOUSB -l -w0` shows them as `idVendor` and `idProduct`, in decimal. To convert them:
   `python3 -c "print(hex(8137), hex(8214))"` gives `0x1fc9 0x2016`.
 
-Try them with the test receipt, `python -m mynews.printer --usb-id 1fc9:2016`, then write them in
+Try them with the test receipt, `python -m printstation.printer --usb-id 1fc9:2016`, then write them in
 `config/settings.toml`, under `[printer]`: `usb_vendor_id = 0x1FC9` and `usb_product_id = 0x2016`. On the
 Raspberry Pi the ids aren't needed: it uses `usb_device`, normally `/dev/usb/lp0`.
 
@@ -80,7 +81,7 @@ The Pi Zero has no network port, so the printer plugs into the router and the Pi
 
 1. Print the self-test page (on most models: hold FEED while switching on). It shows the IP address.
 2. Reserve that address on the router, and check it: `nc -vz <printer-ip> 9100`.
-3. Print the test receipt: `python -m mynews.printer --network <printer-ip>`.
+3. Print the test receipt: `python -m printstation.printer --network <printer-ip>`.
 4. In `config/settings.toml`, under `[printer]`, set `connection = "network"` and `host`.
 
 ## Links

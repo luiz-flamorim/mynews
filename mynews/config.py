@@ -47,6 +47,7 @@ class Settings:
     back: dict
     schedule: dict
     deploy: dict
+    printstation: dict             # read by printstation/, not by My News
 
     @property
     def data_dir(self) -> Path:

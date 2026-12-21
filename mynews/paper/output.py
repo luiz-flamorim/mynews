@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from mynews.config import PROJECT_ROOT, Settings
 from mynews.paper.layout import Strip, for_printer
-from mynews.printer import PrinterError, Receipt, ThermalPrinter
+from printstation.printer import PrinterError, Receipt, ThermalPrinter
 
 FOLDER = "print"                         # inside the data folder
 

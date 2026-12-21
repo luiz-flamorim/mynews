@@ -100,6 +100,23 @@ picture = ""
 note = "Read the full edition!"
 answers_title = "Answers"
 
+# ── The print station ─────────────────────────────────────────────────────────────────────────
+# A web page to print your own files: photos, PDFs, ... (python -m printstation). Its own module: see printstation/.
+[printstation]
+# The page's port, on your home network.
+port = 8002
+# Where uploaded files are kept, inside the project. Emptied every night at clear_at (the Pi), and never bigger
+# than max_folder_mb: the oldest files go first.
+folder = "data/printstation"
+max_folder_mb = 50
+clear_at = "03:00"
+# The biggest file you can send, and the longest print allowed (all pages and copies together).
+max_upload_mb = 20
+max_length_mm = 600
+# The printer's printable width and resolution: 576 dots at 8 per mm = 72 mm.
+paper_dots = 576
+dots_per_mm = 8
+
 # ── The Raspberry Pi ──────────────────────────────────────────────────────────────────────────
 [schedule]
 # When to collect the news and print it, every day (24-hour HH:MM, in the Pi's time zone).

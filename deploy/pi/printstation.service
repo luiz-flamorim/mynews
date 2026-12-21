@@ -1,0 +1,17 @@
+# The print station's web page, always on. deploy/pi/update.sh fills in @USER@ and @DIR@.
+[Unit]
+Description=Print station: a web page to print your own files
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=@USER@
+SupplementaryGroups=lp
+WorkingDirectory=@DIR@
+ExecStart=@DIR@/.venv/bin/python -m printstation
+Environment=PYTHONUNBUFFERED=1
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

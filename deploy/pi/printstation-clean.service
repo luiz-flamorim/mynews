@@ -1,0 +1,9 @@
+# Empties the print station's folder of uploaded files. Started by printstation-clean.timer.
+[Unit]
+Description=Print station: delete the uploaded files
+
+[Service]
+Type=oneshot
+User=@USER@
+WorkingDirectory=@DIR@
+ExecStart=@DIR@/.venv/bin/python -m printstation.clean

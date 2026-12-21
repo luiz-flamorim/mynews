@@ -1,7 +1,7 @@
 """Thermal receipt printer: build a receipt, preview it as text, or print it (ESC/POS).
 
-A self-contained module. It imports nothing from My News, so it works on its own in another
-project (ask first: see LICENSE). Written for an 80 mm ESC/POS printer (Birch CV2, see PRINTER.md), but it
+A self-contained module. It imports nothing from the rest of the project, so it works on its own in
+another project (ask first: see LICENSE). Written for an 80 mm ESC/POS printer (Birch CV2, see PRINTER.md), but it
 works with most Epson-compatible receipt printers.
 
 HOW IT WORKS
@@ -15,7 +15,7 @@ curly quotes / long dashes / "…" become plain characters, and emoji are droppe
 
 EXAMPLE
 -------
-    from mynews.printer import Receipt, ThermalPrinter
+    from printstation.printer import Receipt, ThermalPrinter
 
     receipt = Receipt(columns=48)
     receipt.rule("=")
@@ -33,10 +33,10 @@ EXAMPLE
 
 TRY IT FROM THE TERMINAL
 ------------------------
-    python -m mynews.printer                         # preview of a test receipt
-    python -m mynews.printer --network <printer-ip>  # print the test receipt over the network
-    python -m mynews.printer --usb /dev/usb/lp0      # print it over USB (Linux / Raspberry Pi)
-    python -m mynews.printer --usb-id 1fc9:2016      # print it over USB by vendor:product id (Mac too)
+    python -m printstation.printer                         # preview of a test receipt
+    python -m printstation.printer --network <printer-ip>  # print the test receipt over the network
+    python -m printstation.printer --usb /dev/usb/lp0      # print it over USB (Linux / Raspberry Pi)
+    python -m printstation.printer --usb-id 1fc9:2016      # print it over USB by vendor:product id (Mac too)
 
 NEEDS
 -----
@@ -49,8 +49,8 @@ To find the ids: on a Mac, `ioreg -p IOUSB -l -w0` (idVendor / idProduct, in dec
 CONFIGURATION
 -------------
 The settings below are the DEFAULTS. Pass different values when you create a Receipt or a
-ThermalPrinter. (My News passes its own values from [printer] in
-config/settings.toml, so in My News you change them there, not here.)
+ThermalPrinter. (My News and the print station pass their own values from [printer] in
+config/settings.toml, so you change them there, not here.)
 """
 
 from __future__ import annotations
@@ -305,7 +305,7 @@ def _usb_backend() -> dict:
     return {"backend": backend} if backend else {}
 
 
-# ── Test receipt (python -m mynews.printer) ─────────────────────────────────────────────────
+# ── Test receipt (python -m printstation.printer) ─────────────────────────────────────────────────
 
 def test_receipt(columns: int = COLUMNS) -> Receipt:
     r = Receipt(columns)
@@ -322,7 +322,7 @@ def test_receipt(columns: int = COLUMNS) -> Receipt:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="mynews.printer", description="Preview or print a test receipt.")
+    parser = argparse.ArgumentParser(prog="printstation.printer", description="Preview or print a test receipt.")
     where = parser.add_mutually_exclusive_group()
     where.add_argument("--network", metavar="IP", help="print over the network to this printer IP")
     where.add_argument("--usb", metavar="DEVICE", help=f"print over USB, e.g. {USB_DEVICE}")

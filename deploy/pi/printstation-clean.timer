@@ -1,0 +1,10 @@
+# Empties the print station's folder every night at [printstation] clear_at.
+[Unit]
+Description=Print station: delete the uploaded files every day at @CLEAR@
+
+[Timer]
+OnCalendar=*-*-* @CLEAR@:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

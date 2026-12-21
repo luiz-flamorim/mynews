@@ -43,7 +43,7 @@ published them: print them for yourself, and please don't republish, share or se
 consider subscribing to it.
 
 ---
-Contents: [Use](#use) · [Personalisation](#personalisation) · [Commands](#commands) · [Sources](#sources) · [Configurations](#configurations) · [Licence](#licence)
+Contents: [Use](#use) · [Personalisation](#personalisation) · [Commands](#commands) · [Print station](#print-station) · [Sources](#sources) · [Configurations](#configurations) · [Licence](#licence)
 
 ---
 
@@ -170,9 +170,29 @@ source .venv/bin/activate
 | `python -m mynews.sudoku --count 6 --print` | Print 6 Sudokus, one per page, with the answers at the end. `--level 1` (easy) to `7` (hard) |
 | `python -m mynews.server` | Start the web page for this computer and your phone (`Ctrl+C` to stop) |
 | `python -m mynews.server --local` | Start the web page for this computer only |
+| `python -m printstation` | Start the print station, to print your own files (`Ctrl+C` to stop) |
+| `python -m printstation.clean` | Delete the files sent to the print station |
 
 </details>
 
+
+## Print station
+
+A second, separate page on the Raspberry Pi to print **your own files**: photos and PDFs. Open
+`http://<pi-address>:8002` on your phone or computer (same Wi-Fi), choose a file, and see exactly what will
+print. Pick the size, turn it, choose photo or text style, make it lighter or darker, choose a PDF's pages and
+the number of copies, then press **Print**.
+
+Uploaded files stay on the Pi only until the night: the folder is emptied every day at `[printstation]
+clear_at`, and never grows past `max_folder_mb` (50 MB). On your computer, start it with:
+
+```bash
+source .venv/bin/activate
+python -m printstation
+```
+
+It's its own module, `printstation/`, which doesn't depend on the news: the whole folder can move to another
+project. Its settings are `[printer]` and `[printstation]` in `config/settings.toml`.
 
 ## Sources
 
@@ -292,6 +312,8 @@ These settings are in `config/settings.toml`. Each one is explained in the file 
 | `[back]` `logo`, `title`, `picture`, `note`, `answers_title` | The back cover |
 | `[schedule]` `daily_at`, `wait_minutes` | When the Pi collects and prints, every day, and how long it keeps trying if there's no internet. Without any news, nothing is printed |
 | `[schedule]` `restart_at` | Restart the Pi every day at this time, e.g. `"06:00"`. It cures a Wi-Fi that froze in the night. Empty = never |
+| `[printstation]` `port`, `folder`, `max_folder_mb`, `clear_at`, `max_upload_mb`, `max_length_mm` | The print station: its port, where files are kept and for how long, and the biggest file and print |
+| `[printstation]` `paper_dots`, `dots_per_mm` | The printer's printable width and resolution, for the print station |
 | `[deploy]` `target`, `remote_dir` | The Pi's login, and the project's folder there |
 
 </details>
@@ -308,8 +330,8 @@ tested, how to find your printer's USB ids, and how to connect it over the netwo
 - `[printer]`: how it's connected (USB or network), its ids or address, its python-escpos `profile`, and the cut.
 - `[layout]`: `dots_per_mm` and `paper_dots`, if its resolution or printable width is different.
 
-Then print the test receipt, e.g. `python -m mynews.printer --usb-id <vendor>:<product>`. The code that talks to
-the printer is all in `mynews/printer.py`. The pages are designed for 80 mm paper: for 58 mm, the sizes at the
+Then print the test receipt, e.g. `python -m printstation.printer --usb-id <vendor>:<product>`. The code that talks to
+the printer is all in `printstation/printer.py`. The pages are designed for 80 mm paper: for 58 mm, the sizes at the
 top of the files in `mynews/paper/` would have to change too.
 
 </details>
@@ -330,7 +352,8 @@ top of the files in `mynews/paper/` would have to change too.
 | · `layout.py`, `inside.py` | How to draw on the paper, and what the inside pages share |
 | `mynews/weather.py` | Today's weather |
 | `mynews/qr.py` | The QR code |
-| `mynews/printer.py` | The printer. A separate module that also works on its own |
+| `printstation/` | The print station, a module of its own: its page (`web/`), server, file handling and rendering |
+| `printstation/printer.py` | The printer. Used by the newspaper and the print station, and works on its own |
 | `mynews/server.py`, `web/` | The web page |
 | `mynews/preview.py` | The preview |
 | `mynews/config.py`, `net.py`, `storage.py`, `models.py` | Settings, network, saved files, the shape of a story |
@@ -338,6 +361,13 @@ top of the files in `mynews/paper/` would have to change too.
 | `data/` | The collected news: one file per day, and its pictures |
 
 Shipped with the project: the Source Serif 4 font (OFL) and Tabler icons (MIT), each with its licence.
+
+> **Reminder: two parts may become projects of their own.** Keep them self-contained, so they can be lifted out:
+>
+> - **The print station** (`printstation/`, with the printer): uses nothing from `mynews/`, only its own
+>   `[printer]` and `[printstation]` settings.
+> - **The Sudoku** (`mynews/sudoku.py` and the puzzle maker `mynews/paper/sudoku.py`): for now it borrows the
+>   newspaper's page layout and fonts (`mynews/paper/`) and prints through the printer. To split it, take those along.
 
 </details>
 
@@ -378,6 +408,7 @@ print, and starts two services:
 - `mynews-daily`: collects the news and prints the newspaper every day at `[schedule] daily_at`. If the
   Pi is off at that time, it doesn't print later that day.
 - `mynews-restart`: restarts the Pi every day at `[schedule] restart_at`, if it's set.
+- `printstation`: the print station's page, always on. Its folder is emptied every day at `[printstation] clear_at`.
 
 **The same by hand:**
 
@@ -400,7 +431,7 @@ lsusb                      # should list: 1fc9:2016 NXP Semiconductors USB Print
 groups                     # should include: lp (if not, log out and in again)
 cd ~/mynews
 source .venv/bin/activate
-python -m mynews.printer --usb /dev/usb/lp0               # the test receipt
+python -m printstation.printer --usb /dev/usb/lp0               # the test receipt
 sudo systemctl start mynews-daily                         # collect and print, like every morning
 ```
 
