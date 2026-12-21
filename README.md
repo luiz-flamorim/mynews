@@ -167,6 +167,7 @@ source .venv/bin/activate
 | `python -m mynews.preview` | Preview the newspaper in your browser (on your computer, not the Pi) |
 | `python -m mynews.paper` | Save the newspaper as an image: `data/print/paper.png` |
 | `python -m mynews.paper --print --date 2026-12-18` | Print an older day |
+| `python -m mynews.sudoku --count 6 --print` | Print 6 Sudokus, one per page, with the answers at the end. `--level 1` (easy) to `7` (hard) |
 | `python -m mynews.server` | Start the web page for this computer and your phone (`Ctrl+C` to stop) |
 | `python -m mynews.server --local` | Start the web page for this computer only |
 
@@ -289,7 +290,8 @@ These settings are in `config/settings.toml`. Each one is explained in the file 
 | `[spread]` `photos` | Up to how many stories per source get a photo |
 | `[games]` `enabled`, `sudoku_title`, `words_title`, `words_note` | The games' double page |
 | `[back]` `logo`, `title`, `picture`, `note`, `answers_title` | The back cover |
-| `[schedule]` `daily_at` | When the Pi collects and prints, every day |
+| `[schedule]` `daily_at`, `wait_minutes` | When the Pi collects and prints, every day, and how long it keeps trying if there's no internet. Without any news, nothing is printed |
+| `[schedule]` `restart_at` | Restart the Pi every day at this time, e.g. `"06:00"`. It cures a Wi-Fi that froze in the night. Empty = never |
 | `[deploy]` `target`, `remote_dir` | The Pi's login, and the project's folder there |
 
 </details>
@@ -322,6 +324,8 @@ top of the files in `mynews/paper/` would have to change too.
 | `mynews/paper/` | The newspaper, one file per part, each with its design values at the top: |
 | · `cover.py`, `spread.py`, `back.py` | The cover, a paper's double page, the back cover |
 | · `sudoku.py`, `word_search.py` | The games, one file each. `games.py` puts them on their double page |
+| · `output.py` | Saves the pages as an image and sends them to the printer |
+| `mynews/sudoku.py` | A booklet of Sudokus, printed on its own |
 | · `pictures.py` | Turns photos into black and white dots |
 | · `layout.py`, `inside.py` | How to draw on the paper, and what the inside pages share |
 | `mynews/weather.py` | Today's weather |
@@ -373,6 +377,7 @@ print, and starts two services:
 - `mynews-server`: the web page, always on.
 - `mynews-daily`: collects the news and prints the newspaper every day at `[schedule] daily_at`. If the
   Pi is off at that time, it doesn't print later that day.
+- `mynews-restart`: restarts the Pi every day at `[schedule] restart_at`, if it's set.
 
 **The same by hand:**
 
@@ -422,10 +427,10 @@ it has collected is never touched.
    bash ~/mynews/deploy/pi/update.sh
    ```
 
-   It updates the libraries and restarts the web page and the morning timer. It worked if it ends with:
+   It updates the libraries and the services. It worked if it ends with a line like:
 
    ```
-   Done. The web page is on, and the newspaper is printed every day at 06:30.
+   Done. The web page is on, the Pi restarts at 06:00, and the newspaper is printed every day at 06:30.
    ```
 
 3. **Print one now** (optional). On the Pi, this collects fresh news and prints it:

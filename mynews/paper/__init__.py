@@ -26,7 +26,7 @@ from mynews.paper.layout import Strip
 from mynews.paper.pictures import printable_picture
 from mynews.storage import top_stories
 
-PAPER_IMAGE = "print/paper.png"          # inside the data folder: the newspaper last drawn
+PAPER_NAME = "paper"                     # the newspaper last drawn: data/print/paper.png
 
 
 def build(settings: Settings, doc: dict) -> Strip:

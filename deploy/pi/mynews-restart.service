@@ -1,0 +1,10 @@
+# Restarts the Pi. Its Wi-Fi can freeze without any error, and a restart is the only cure.
+# Started by mynews-restart.timer, before the morning run.
+[Unit]
+Description=My News: restart the Pi before the morning run
+
+[Service]
+Type=oneshot
+# Never restart a Pi that has just started: no restart loops, whatever its clock says.
+ExecCondition=/bin/sh -c 'test "$(cut -d. -f1 /proc/uptime)" -gt 600'
+ExecStart=/usr/bin/systemctl reboot

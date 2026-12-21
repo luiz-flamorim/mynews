@@ -1,0 +1,10 @@
+# Restarts the Pi every day at [schedule] restart_at. Empty = never: deploy/pi/update.sh switches it off.
+[Unit]
+Description=My News: restart the Pi every day at @RESTART@
+
+[Timer]
+OnCalendar=*-*-* @RESTART@:00
+Persistent=false
+
+[Install]
+WantedBy=timers.target

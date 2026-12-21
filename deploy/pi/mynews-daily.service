@@ -11,6 +11,7 @@ User=@USER@
 SupplementaryGroups=lp
 WorkingDirectory=@DIR@
 Environment=PYTHONUNBUFFERED=1
-# The "-" means: print even if a source failed. The newspaper has what was collected.
-ExecStart=-@DIR@/.venv/bin/python -m mynews
+# --wait: no internet? Keep trying for [schedule] wait_minutes. The "-": print even if a source failed.
+# Without any news at all, nothing is printed.
+ExecStart=-@DIR@/.venv/bin/python -m mynews --wait
 ExecStart=@DIR@/.venv/bin/python -m mynews.paper --print

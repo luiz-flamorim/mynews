@@ -28,7 +28,7 @@ def make_games(settings: Settings, doc: dict) -> Games | None:
     if not settings.games["enabled"]:
         return None
     rng = random.Random(f"games {doc['date']}")
-    sudoku = make_sudoku(rng, Date.fromisoformat(doc["date"]).weekday())
+    sudoku = make_sudoku(rng, Date.fromisoformat(doc["date"]).isoweekday())   # Monday = level 1
     search = make_search(rng, doc)
     return Games(sudoku, search) if search else None
 

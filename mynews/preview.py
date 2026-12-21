@@ -20,7 +20,8 @@ from urllib.parse import parse_qs, urlsplit
 
 from mynews.config import PROJECT_ROOT, load_settings
 from mynews.net import THIS_COMPUTER
-from mynews.paper import PAPER_IMAGE
+from mynews.paper import PAPER_NAME
+from mynews.paper.output import FOLDER
 from mynews.storage import saved_days
 
 PAGE = Path(__file__).with_name("preview.html")
@@ -69,7 +70,7 @@ def draw(day: str) -> bytes:
     run = subprocess.run(command, cwd=PROJECT_ROOT, capture_output=True, text=True)
     if run.returncode:
         raise SystemExit(run.stderr)
-    return (settings.data_dir / PAPER_IMAGE).read_bytes()
+    return (settings.data_dir / FOLDER / f"{PAPER_NAME}.png").read_bytes()
 
 
 def main() -> None:

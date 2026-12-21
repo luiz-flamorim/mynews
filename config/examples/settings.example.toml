@@ -104,6 +104,12 @@ answers_title = "Answers"
 [schedule]
 # When to collect the news and print it, every day (24-hour HH:MM, in the Pi's time zone).
 daily_at = "06:30"
+# If there's no internet then (e.g. the Wi-Fi is down), keep trying for up to this many minutes.
+# Without any news, nothing is printed.
+wait_minutes = 30
+# Restart the Pi every day at this time (e.g. "06:00", before daily_at). It cures a Wi-Fi that froze in the night,
+# which happens to the Pi Zero 2 W. Empty = never.
+restart_at = ""
 
 [deploy]
 # Where deploy/deploy.sh copies the project: the Pi's login, e.g. "<user>@mynews.local",

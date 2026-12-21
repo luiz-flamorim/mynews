@@ -4,6 +4,7 @@
     python -m mynews --source my_paper  # only this source, even if it's off (repeat for more)
     python -m mynews --list             # show the sources and sections, on or off
     python -m mynews --stdout           # show the news instead of saving it
+    python -m mynews --wait             # no internet? Keep trying for [schedule] wait_minutes (the Pi does this)
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ import argparse
 import json
 import logging
 import sys
+import time
 
 from mynews import weather
 from mynews.config import Settings, SourceConfig, load_settings, load_sources
@@ -19,7 +21,9 @@ from mynews.models import SourceResult
 from mynews.net import http_client
 from mynews.paper import prepare_pictures
 from mynews.scrapers import find_scraper
-from mynews.storage import build_document, save_document
+from mynews.storage import build_document, load_day, save_document, saved_days
+
+RETRY_EVERY = 60                         # seconds between tries, with --wait
 
 NO_SOURCES = ("No sources yet. Copy the template into config/sources/, e.g.:\n"
               "  cp config/examples/sources/example_paper.toml config/sources/my_paper.toml")
@@ -30,6 +34,7 @@ def main() -> int:
     parser.add_argument("--source", action="append", help="collect only this source (repeat for more)")
     parser.add_argument("--list", action="store_true", help="show the sources and sections")
     parser.add_argument("--stdout", action="store_true", help="show the news instead of saving it")
+    parser.add_argument("--wait", action="store_true", help="no internet? keep trying for [schedule] wait_minutes")
     parser.add_argument("-v", "--verbose", action="store_true", help="show more details")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(levelname)s %(message)s")
@@ -47,9 +52,15 @@ def main() -> int:
         parser.error(f"unknown source: {', '.join(sorted(unknown))}")
     chosen = [s for s in sources if (s.id in args.source if args.source else s.enabled)]
 
-    with http_client(settings) as client:
-        results = [find_scraper(source.id)(source, settings, client).run() for source in chosen]
-        today, weather_error = weather.collect(settings, client)
+    give_up = time.monotonic() + (settings.schedule["wait_minutes"] * 60 if args.wait else 0)
+    while True:
+        with http_client(settings) as client:
+            results = [find_scraper(source.id)(source, settings, client).run() for source in chosen]
+            today, weather_error = weather.collect(settings, client)
+        if any(result.articles for result in results) or time.monotonic() + RETRY_EVERY > give_up:
+            break
+        print(f"No news at all: no internet? Trying again in {RETRY_EVERY} seconds.", flush=True)
+        time.sleep(RETRY_EVERY)
     if weather_error:
         print(f"warning: {weather_error}", file=sys.stderr)
 
@@ -62,6 +73,9 @@ def main() -> int:
 
 
 def save(settings: Settings, document: dict, results: list[SourceResult]) -> None:
+    if not document["article_count"] and saved_stories(settings, document["date"]):
+        print("No news collected: kept the news already saved for today.")
+        return
     path = save_document(settings.data_dir, document)
     for result in results:
         top = sum(article.top for article in result.articles)
@@ -69,6 +83,11 @@ def save(settings: Settings, document: dict, results: list[SourceResult]) -> Non
     ready, wanted = prepare_pictures(settings, document)
     print(f"Pictures ready to print: {ready} of {wanted}")
     print(f"Saved {document['article_count']} stories to {path.relative_to(settings.data_dir.parent)}")
+
+
+def saved_stories(settings: Settings, day: str) -> int:
+    """How many stories are already saved for this day."""
+    return load_day(settings.data_dir, day)["article_count"] if day in saved_days(settings.data_dir) else 0
 
 
 def show(source: SourceConfig, settings: Settings) -> None:

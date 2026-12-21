@@ -1,4 +1,7 @@
-"""Sudoku: always exactly one solution, easy on Monday and harder every day until Sunday."""
+"""Sudoku: always exactly one solution, at 7 levels. The newspaper uses level 1 on Monday up to 7 on Sunday.
+
+To print a booklet of them, see mynews/sudoku.py.
+"""
 
 from __future__ import annotations
 
@@ -8,7 +11,7 @@ from dataclasses import dataclass
 from mynews.paper.inside import body
 from mynews.paper.layout import Page, Strip
 
-NUMBERS_GIVEN = (40, 38, 36, 34, 32, 30, 28)   # printed numbers, Monday to Sunday
+NUMBERS_GIVEN = (40, 38, 36, 34, 32, 30, 28)   # printed numbers at each level, 1 (easy) to 7 (hard)
 
 # The design
 DIGIT_SIZE = 0.72                        # of the square
@@ -31,15 +34,15 @@ class Sudoku:
     solution: list[int]
 
 
-def make_sudoku(rng: random.Random, weekday: int) -> Sudoku:
-    """Fill a board, then take numbers away while there's still only one solution."""
+def make_sudoku(rng: random.Random, level: int) -> Sudoku:
+    """Fill a board, then take numbers away while there's still only one solution. Level 1 (easy) to 7 (hard)."""
     _, solution = solve([0] * 81, rng)
     puzzle = solution[:]
     order = list(SQUARES)
     rng.shuffle(order)
     left = len(puzzle)
     for i in order:
-        if left <= NUMBERS_GIVEN[weekday]:
+        if left <= NUMBERS_GIVEN[level - 1]:
             break
         puzzle[i] = 0
         if solve(puzzle, limit=2)[0] == 1:
